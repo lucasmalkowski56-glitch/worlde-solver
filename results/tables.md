@@ -4,45 +4,52 @@
 
 | Language | Solver | Prior | Opening | Answers | Solved | Avg (solved) | Avg (fail=7) | Avg (freq-weighted) | ms/guess |
 |---|---|---|---|---|---|---|---|---|---|
-| English | Heuristic baseline | none | REACT | 100 | 100.0% | 2.590 | 2.590 | 2.313 | 0.0 |
-| English | Entropy (Bayesian) | uniform | ORATE | 100 | 100.0% | 2.480 | 2.480 | 2.206 | 9.8 |
-| English | Entropy (Bayesian) | freq | SARED | 100 | 100.0% | 2.540 | 2.540 | 2.218 | 11.3 |
-| English | Entropy (Bayesian) | logfreq | ORATE | 100 | 100.0% | 2.480 | 2.480 | 2.133 | 9.7 |
-| French | Heuristic baseline | none | AIMER | 100 | 100.0% | 2.890 | 2.890 | 3.038 | 0.0 |
-| French | Entropy (Bayesian) | uniform | MITRE | 100 | 100.0% | 2.650 | 2.650 | 2.635 | 4.2 |
-| French | Entropy (Bayesian) | freq | LITRE | 100 | 100.0% | 2.650 | 2.650 | 2.364 | 4.5 |
-| French | Entropy (Bayesian) | logfreq | MITRE | 100 | 100.0% | 2.650 | 2.650 | 2.623 | 4.2 |
+| English | Heuristic baseline | none | IRATE | 2309 | 99.0% | 3.670 | 3.704 | 3.546 | 0.7 |
+| English | Entropy (Bayesian) | uniform | SOARE | 2309 | 100.0% | 3.463 | 3.463 | 3.362 | 20.9 |
+| English | Entropy (Bayesian) | freq | ROATE | 2309 | 100.0% | 3.519 | 3.519 | 3.161 | 21.7 |
+| English | Entropy (Bayesian) | logfreq | ROATE | 2309 | 100.0% | 3.469 | 3.469 | 3.249 | 20.9 |
+| French | Heuristic baseline | none | TAIRE | 1698 | 98.9% | 3.546 | 3.584 | 3.598 | 0.5 |
+| French | Entropy (Bayesian) | uniform | TARIE | 1698 | 100.0% | 3.329 | 3.329 | 3.350 | 7.4 |
+| French | Entropy (Bayesian) | freq | TIARE | 1698 | 100.0% | 3.398 | 3.398 | 3.152 | 7.7 |
+| French | Entropy (Bayesian) | logfreq | TARIE | 1698 | 100.0% | 3.332 | 3.332 | 3.222 | 7.4 |
 
-## English vs French at equal size (100 answers)
+## English vs French at equal size (1698 answers)
 
 | Solver | English (mean, range) | French | French - English |
 |---|---|---|---|
-| Heuristic baseline | 2.572 (2.550-2.610) | 2.606 | +0.034 |
-| Entropy (Bayesian) | 2.488 (2.460-2.510) | 2.488 | +0.000 |
+| Heuristic baseline | 3.548 (3.534-3.556) | 3.584 | +0.036 |
+| Entropy (Bayesian) | 3.352 (3.346-3.354) | 3.329 | -0.023 |
 
 ## Tie-break ablation (average guesses, fail = 7)
 
 | Language | With tie-break | Without | Difference |
 |---|---|---|---|
-| English | 2.480 | 2.550 | +0.070 |
-| French | 2.650 | 2.670 | +0.020 |
+| English | 3.463 | 3.524 | +0.061 |
+| French | 3.329 | 3.377 | +0.048 |
 
 ## Hardest words: English, heuristic
 
 | Guesses | Words | Examples |
 |---|---|---|
+| failed | 24 | BASTE, BOUND, BOXER, CATCH, CATTY, DULLY, FIGHT, FOYER, HATCH, HILLY, HOLLY, JOKER, ... |
+| 6 | 68 | BERRY, BILLY, BITTY, BLOOD, BOBBY, BOOBY, BOOTH, CABAL, CABBY, CAMEL, CHILI, CLONE, ... |
 
 ## Hardest words: English, entropy (uniform prior)
 
 | Guesses | Words | Examples |
 |---|---|---|
+| 6 | 1 | WAVER |
+| 5 | 63 | BAKER, BATCH, BILLY, BITTY, BLADE, BOOZY, BOXER, BROOD, BROOK, BROOM, CHEER, CORER, ... |
 
 ## Hardest words: French, heuristic
 
 | Guesses | Words | Examples |
 |---|---|---|
+| failed | 19 | AYANT, CACHE, HACHE, HONTE, JOUTE, METTE, MOULE, ORDRE, PASSE, PATTE, PILLE, PONTE, ... |
+| 6 | 54 | AVANT, AVERE, CERNE, CODER, CREPE, DEVIE, FONTE, GAFFE, GOSSE, GOUTE, GRISE, HALLE, ... |
 
 ## Hardest words: French, entropy (uniform prior)
 
 | Guesses | Words | Examples |
 |---|---|---|
+| 5 | 40 | BOMBE, BONDE, CONGE, CREPE, FACHE, FERRE, FILLE, FONDE, FONTE, FOSSE, FOULE, FRENE, ... |
