@@ -224,3 +224,6 @@ __marimo__/
 
 # data table 
 data/*/patterns.npy
+
+# macOS
+.DS_Store
