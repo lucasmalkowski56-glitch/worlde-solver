@@ -7,7 +7,7 @@ import numpy as np
 from wordle.feedback import NUM_PATTERNS, feedback, pattern_to_id
 
 
-# ---------- Step 1: the pattern table ----------
+# ---------- the pattern table ----------
 
 def build_pattern_matrix(guesses, answers):
     """matrix[i, j] = pattern id that guesses[i] gets when the answer is answers[j]."""
@@ -34,8 +34,8 @@ def load_pattern_matrix(guesses, answers, cache_path):
 
 class EntropySolver:
 
-    # ---------- Step 2: setup ----------
-    def __init__(self, answers, allowed=None, prior=None, patterns=None):
+    # ---------- setup ----------
+    def __init__(self, answers, allowed=None, prior=None, patterns=None, prefer_answers=True):
         self.answers = list(answers)
         self.allowed = list(allowed) if allowed is not None else self.answers
         # TODO: prior -> numpy array of floats; if None, use np.ones(len(self.answers))
@@ -55,11 +55,17 @@ class EntropySolver:
 
         # row number of each allowed guess in the pattern table
         self.guess_index = {w: i for i, w in enumerate(self.allowed)}
-            
+
+        # for the tie-break: each allowed guess's position in answers (-1 if not an answer)
+        answer_index = {w: j for j, w in enumerate(self.answers)}
+        self.guess_to_answer = np.array([answer_index.get(w, -1) for w in self.allowed])
+        self.prefer_answers = prefer_answers
+
+        #the first guess is the same every game, so cache it
         self._opening = None
         self.reset()
 
-    # ---------- Step 3: new game ----------
+    # ---------- new game ----------
     def reset(self):
         """Resest the game"""
 
@@ -69,7 +75,7 @@ class EntropySolver:
         self.turn = 0
         pass
 
-    # ---------- Step 4: Bayes' rule ----------
+    # ---------- Bayes' rule ----------
     def update(self, guess: str, pattern):
         """ Bayes rule P(word | feedback) is proportional to P(feedback | word) * P(word)
 
@@ -94,7 +100,7 @@ class EntropySolver:
         self.turn += 1
         pass
 
-    # ---------- Step 5: entropy of every guess ----------
+    # ----------  entropy of every guess ----------
     def expected_information(self):
         """Entropy (in bits) of the feedback each allowed guess would produce."""
 
@@ -110,7 +116,7 @@ class EntropySolver:
 
         return info
 
-    # ---------- Step 6: choose the guess ----------
+    # ---------- choose the guess ----------
     def next_guess(self):
         idx = np.flatnonzero(self.alive)
         #check if there is any candidates left. Can't check if the array is empty because 0 means false
@@ -124,10 +130,26 @@ class EntropySolver:
             return self._opening
 
         info = self.expected_information()
-        # the workd with the largest expected information
-        best_index = np.argmax(info)
-        best = self.allowed[best_index]
+        #break ties
+        best = self._pick(info)
 
         if self.turn == 0:
             self._opening = best
         return best
+
+    def _pick(self, info):
+        """The word with the most information; ties go to a possible answer."""
+        # used for ablation experiment
+        # take the first highest score
+        if not self.prefer_answers:
+            return self.allowed[np.argmax(info)]
+        tied = np.flatnonzero(info >= info.max() - 1e-9)  # every guess tied for best
+        # check which tied guesses are in the answer list
+        is_answer = self.guess_to_answer[tied] >= 0
+        # initiate with no guess can win 
+        could_win = np.zeros(len(tied), dtype=bool)
+        # for the tied guesses that are answers, check whether they're still possible
+        could_win[is_answer] = self.alive[self.guess_to_answer[tied][is_answer]]
+        # get the the tied guess that could win
+        winners = tied[could_win]
+        return self.allowed[(winners if len(winners) else tied)[0]]

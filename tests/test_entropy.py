@@ -43,3 +43,17 @@ def test_solves_every_word_in_small_list():
     from wordle.evaluate import evaluate
     res = evaluate(EntropySolver(WORDS), WORDS, WORDS)
     assert not res.failures
+
+def test_tie_break_prefers_a_possible_answer():
+    answers = ["aaaaa", "bbbbb", "ccccc"]
+    allowed = ["zzzzz", "bbbbb", "aaaaa", "ccccc"]
+    tied = np.array([1.0, 1.0, 0.0, 0.0])        # zzzzz and bbbbb tie for best
+
+    s = EntropySolver(answers, allowed)
+    assert s._pick(tied) == "bbbbb"              # bbbbb could win, zzzzz can't
+
+    s.alive[answers.index("bbbbb")] = False      # once bbbbb is ruled out...
+    assert s._pick(tied) == "zzzzz"              # ...it is just the first tied word
+
+    plain = EntropySolver(answers, allowed, prefer_answers=False)
+    assert plain._pick(tied) == "zzzzz"          # no tie-break: first tied word
